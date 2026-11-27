@@ -957,13 +957,17 @@ function coverPath(n) {
 function newsImage(n, className, alt) {
   const img = make("img", className);
   const fallbackUrl = new URL(coverPath(n), document.baseURI).href;
+  const emergency = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><rect width="1200" height="675" fill="#182445"/><circle cx="900" cy="200" r="180" fill="#6544ae"/><path d="M0 675L1200 250V675Z" fill="#126478"/><text x="600" y="340" fill="white" font-size="65" text-anchor="middle" font-family="sans-serif">CRAFTI GAMING</text></svg>');
   img.alt = alt;
+  img.style.backgroundImage = 'url("' + fallbackUrl + '")';
+  img.style.backgroundSize = "cover";
+  img.style.backgroundPosition = "center";
+  let stage = 0;
   img.addEventListener("error", () => {
-    img.src = fallbackUrl;
-    if (img.nextElementSibling?.classList.contains("image-credit")) {
-      img.nextElementSibling.textContent = "Ilustración temática · Crafti Gaming";
-    }
-  }, {once: true});
+    if (stage === 0) { stage = 1; img.src = fallbackUrl; }
+    else if (stage === 1) { stage = 2; img.src = emergency; }
+    if (img.nextElementSibling?.classList.contains("image-credit")) img.nextElementSibling.textContent = "Ilustración temática · Crafti Gaming";
+  });
   img.src = safeUrl(n.imagen) || fallbackUrl;
   return img;
 }
@@ -1246,7 +1250,7 @@ async function loadNews() {
   const status = document.getElementById("status");
   for (const file of ["news.json", "noticias.json"]) {
     try {
-      const response = await fetch(file, {cache: "no-cache"});
+      const response = await fetch(file + "?v=" + Date.now(), {cache: "no-store"});
       if (!response.ok) continue;
       const text = await response.text();
       if (hasNews && text === lastFeed) {
