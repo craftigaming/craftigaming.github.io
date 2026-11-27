@@ -561,7 +561,7 @@ footer strong {
 <style>
 .editorial-text>h1{line-height:1.22;margin:24px 0}
 .article-nav{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:12px}
-.slide-art.placeholder-art{display:none}
+.slide-art.placeholder-art{display:block}
 @media(max-width:650px){.carousel,.track,.slide{height:440px}.slide{padding:24px 22px 66px}.slide-content{width:100%}.arrow{top:auto;bottom:12px;transform:none}.prev{left:16px}.next{right:16px}.slide h1{line-height:1.2}.slide p{line-height:1.45}.editorial-text{padding:20px}}
 </style></head>
 
@@ -956,15 +956,15 @@ function coverPath(n) {
 
 function newsImage(n, className, alt) {
   const img = make("img", className);
-  const fallbackUrl = safeUrl(coverPath(n));
+  const fallbackUrl = new URL(coverPath(n), document.baseURI).href;
   img.alt = alt;
-  img.src = safeUrl(n.imagen) || fallbackUrl;
   img.addEventListener("error", () => {
     img.src = fallbackUrl;
     if (img.nextElementSibling?.classList.contains("image-credit")) {
       img.nextElementSibling.textContent = "Ilustración temática · Crafti Gaming";
     }
   }, {once: true});
+  img.src = safeUrl(n.imagen) || fallbackUrl;
   return img;
 }
 
@@ -1013,7 +1013,7 @@ function renderCards(id, items) {
     const image = make("div", "card-image");
 
     const img = newsImage(n, "", "Ilustración de " + n.categoria);
-    img.loading = "lazy";
+    img.loading = "eager";
     image.append(img);
 
     const body = make("div", "card-body");
